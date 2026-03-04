@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "739927886010",
+    "project_id": "autoalert01-48c74",
+    "storage_bucket": "autoalert01-48c74.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:739927886010:android:3dc400206a1624eb6c1a83",
+        "android_client_info": {
+          "package_name": "auto.alert.capstone"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB3idujWAM92tqppAHGm-__AggIpxHSS0o"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

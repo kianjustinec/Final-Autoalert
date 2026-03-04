@@ -1,0 +1,64 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "flutter-analyze",
+			"type": "shell",
+			"command": "flutter --no-version-check analyze",
+			"problemMatcher": [
+				"$dart-cli"
+			]
+		},
+		{
+			"label": "flutter-analyze-2",
+			"type": "shell",
+			"command": "flutter --no-version-check analyze",
+			"problemMatcher": [
+				"$dart-cli"
+			]
+		},
+		{
+			"label": "flutter-analyze-3",
+			"type": "shell",
+			"command": "flutter --no-version-check analyze",
+			"problemMatcher": [
+				"$dart-cli"
+			]
+		},
+		{
+			"label": "flutter-analyze",
+			"type": "shell",
+			"command": "flutter --no-version-check analyze"
+		},
+		{
+			"label": "flutter-analyze-2",
+			"type": "shell",
+			"command": "flutter --no-version-check analyze"
+		},
+		{
+			"label": "flutter-analyze-3",
+			"type": "shell",
+			"command": "flutter --no-version-check analyze"
+		},
+		{
+			"label": "flutter-analyze",
+			"type": "shell",
+			"command": "flutter --no-version-check analyze"
+		},
+		{
+			"label": "flutter-analyze",
+			"type": "shell",
+			"command": "flutter --no-version-check analyze"
+		},
+		{
+			"label": "flutter-analyze-2",
+			"type": "shell",
+			"command": "flutter --no-version-check analyze"
+		},
+		{
+			"label": "flutter-analyze-3",
+			"type": "shell",
+			"command": "flutter --no-version-check analyze"
+		}
+	]
+}

@@ -1,0 +1,84 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --- Utility ---
+    function isSixDigitId(id) { return id.matches('^\\d{6}$'); }
+    function current() {
+      return request.auth != null
+        ? get(/databases/$(database)/documents/users/$(request.auth.uid)).data
+        : null;
+    }
+
+    // Ownership or driver-relative relationship using driverUidRef
+    function canReadUser(res) {
+      return request.auth != null && (
+        request.auth.uid == res.id ||                                  // self
+        (res.data.driverUidRef == request.auth.uid) ||                  // driver viewing relative
+        (current() != null && current().driverUidRef == res.id) ||      // relative viewing driver via driverUidRef
+        (current() != null &&                                         // relative viewing driver via driverIdRef fallback
+          (res.data.userType == 'driver') &&
+          (current().driverIdRef == res.data.idNumber)
+        )
+      );
+    }
+
+    // --- ids mapping ---
+    match /ids/{idNumber} {
+      allow get: if isSixDigitId(idNumber);
+      allow list: if false;
+      allow create, update: if request.auth != null &&
+        isSixDigitId(idNumber) &&
+        request.resource.data.uid == request.auth.uid &&
+        request.resource.data.email is string;
+      allow delete: if request.auth != null &&
+        isSixDigitId(idNumber) && resource.data.uid == request.auth.uid;
+    }
+
+    // --- users collection ---
+    match /users/{uid} {
+      allow get, list: if canReadUser(resource);
+      allow create: if request.auth != null && request.auth.uid == uid;
+
+      // Updates allowed for owner OR driver linking a relative by setting driverUidRef (+ optional driverIdRef).
+      allow update: if request.auth != null && (
+        // Owner editing own doc
+        request.auth.uid == uid ||
+        // Driver linking a relative to self (set driverUidRef == self)
+        (
+          request.auth.uid != uid &&
+          // Only link-related fields are being affected (added/changed/removed)
+          resource.data.diff(request.resource.data).affectedKeys().hasOnly(['driverUidRef','driverIdRef','updatedAt']) &&
+          // linking: setting driverUidRef to the driver's uid
+          request.resource.data.driverUidRef == request.auth.uid &&
+          // if providing driverIdRef, it must match the caller's own idNumber
+          (
+            !(request.resource.data.driverIdRef is string) ||
+            (current() != null && request.resource.data.driverIdRef == current().idNumber)
+          )
+        )
+      );
+
+      allow delete: if request.auth != null && request.auth.uid == uid;
+
+      match /fatigueEvents/{doc} {
+        allow get, list, create, update, delete: if request.auth != null && request.auth.uid == uid;
+      }
+      match /criticalAlerts/{doc} {
+        allow get, list, create, update, delete: if request.auth != null && request.auth.uid == uid;
+      }
+      // Live status (heartbeat) document(s) written by the owner (driver)
+      match /status/{doc} {
+        allow get, list, create, update, delete: if request.auth != null && request.auth.uid == uid;
+      }
+    }
+
+    // --- global critical alerts feed ---
+    match /criticalAlertsFeed/{docId} {
+      allow get: if request.auth != null;
+      allow list: if false;
+      allow create: if request.auth != null && request.resource.data.keys().hasAll(['uid','type','timestamp']);
+      allow update, delete: if false;
+    }
+  }
+}

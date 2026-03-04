@@ -1,0 +1,7 @@
+{
+  "dart.openDevTools": "never",
+  "dart.flutterLaunchBrowser": false,
+  "dart.previewHotReloadOnSaveWatcher": true,
+  "shellcheck.executablePath": "C:\\Users\\KayceeM\\AppData\\Local\\Microsoft\\WinGet\\Packages\\koalaman.shellcheck_Microsoft.Winget.Source_8wekyb3d8bbwe\\shellcheck.exe",
+  "dart.flutterSdkPath": ".fvm/versions/3.38.5"
+}
