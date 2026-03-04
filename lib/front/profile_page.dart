@@ -41,9 +41,6 @@ class _ProfilePageState extends State<ProfilePage> {
   final _editMobileCtrl = TextEditingController();
   final _editEContactNameCtrl = TextEditingController();
   final _editEContactPhoneCtrl = TextEditingController();
-  final _editLicenseCtrl = TextEditingController();
-  final _editPlateCtrl = TextEditingController();
-  final _editHomeBaseCtrl = TextEditingController();
 
   bool _isEditing = false;
   bool _isUploadingAvatar = false;
@@ -56,9 +53,6 @@ class _ProfilePageState extends State<ProfilePage> {
     _editMobileCtrl.dispose();
     _editEContactNameCtrl.dispose();
     _editEContactPhoneCtrl.dispose();
-    _editLicenseCtrl.dispose();
-    _editPlateCtrl.dispose();
-    _editHomeBaseCtrl.dispose();
     super.dispose();
   }
 
@@ -100,14 +94,13 @@ class _ProfilePageState extends State<ProfilePage> {
                     final driverIdRef = data['driverIdRef'] as String?;
                     final photoUrl = data['photoUrl'] as String?;
                     final emergencyContactName =
-                        (data['emergencyContactName'] as String?) ?? '—';
+                      (data['emergencyContactName'] as String?) ??
+                      (data['emergencyContact'] as String?) ??
+                      '—';
                     final emergencyContactPhone =
-                        (data['emergencyContactPhone'] as String?) ?? '—';
-                    final driverLicense =
-                        (data['driverLicense'] as String?) ?? '—';
-                    final vehiclePlate =
-                        (data['vehiclePlate'] as String?) ?? '—';
-                    final homeBase = (data['homeBase'] as String?) ?? '—';
+                      (data['emergencyContactPhone'] as String?) ??
+                      (data['emergencyContactMobile'] as String?) ??
+                      '—';
                     final locationStatus =
                         (driverIdRef != null && driverIdRef.trim().isNotEmpty)
                         ? "Following your driver's shared route"
@@ -122,13 +115,6 @@ class _ProfilePageState extends State<ProfilePage> {
                       _editEContactPhoneCtrl.text = emergencyContactPhone == '—'
                           ? ''
                           : emergencyContactPhone;
-                      _editLicenseCtrl.text = driverLicense == '—'
-                          ? ''
-                          : driverLicense;
-                      _editPlateCtrl.text = vehiclePlate == '—'
-                          ? ''
-                          : vehiclePlate;
-                      _editHomeBaseCtrl.text = homeBase == '—' ? '' : homeBase;
                       setState(() => _isEditing = true);
                     }
 
@@ -138,9 +124,6 @@ class _ProfilePageState extends State<ProfilePage> {
                       final newMobile = _editMobileCtrl.text.trim();
                       final newEName = _editEContactNameCtrl.text.trim();
                       final newEPhone = _editEContactPhoneCtrl.text.trim();
-                      final newLicense = _editLicenseCtrl.text.trim();
-                      final newPlate = _editPlateCtrl.text.trim();
-                      final newHomeBase = _editHomeBaseCtrl.text.trim();
 
                       if (newName.isEmpty) {
                         messenger.showSnackBar(
@@ -208,18 +191,6 @@ class _ProfilePageState extends State<ProfilePage> {
                                 'emergencyContactPhone': newEPhone
                               else
                                 'emergencyContactPhone': FieldValue.delete(),
-                              if (newLicense.isNotEmpty)
-                                'driverLicense': newLicense
-                              else
-                                'driverLicense': FieldValue.delete(),
-                              if (newPlate.isNotEmpty)
-                                'vehiclePlate': newPlate
-                              else
-                                'vehiclePlate': FieldValue.delete(),
-                              if (newHomeBase.isNotEmpty)
-                                'homeBase': newHomeBase
-                              else
-                                'homeBase': FieldValue.delete(),
                             }, SetOptions(merge: true));
                         setState(() => _isEditing = false);
                         messenger.showSnackBar(
@@ -245,6 +216,7 @@ class _ProfilePageState extends State<ProfilePage> {
                             email: email,
                             role: userType,
                             idNumber: idNumber,
+                            mobile: mobile,
                             onCopyId: () async {
                               await Clipboard.setData(
                                 ClipboardData(text: idNumber),
@@ -264,87 +236,73 @@ class _ProfilePageState extends State<ProfilePage> {
                           const SizedBox(height: 16),
 
                           if (_isEditing)
-                            _sectionCard(
-                              title: 'Edit profile',
-                              icon: Icons.edit,
-                              child: Column(
-                                children: [
-                                  TextField(
-                                    controller: _editNameCtrl,
-                                    decoration: const InputDecoration(
-                                      labelText: 'Name',
-                                      filled: true,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 12),
-                                  TextField(
-                                    controller: _editMobileCtrl,
-                                    keyboardType: TextInputType.phone,
-                                    decoration: const InputDecoration(
-                                      labelText: 'Mobile number',
-                                      filled: true,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 12),
-                                  TextField(
-                                    controller: _editEContactNameCtrl,
-                                    decoration: const InputDecoration(
-                                      labelText: 'Emergency contact name',
-                                      filled: true,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 12),
-                                  TextField(
-                                    controller: _editEContactPhoneCtrl,
-                                    keyboardType: TextInputType.phone,
-                                    decoration: const InputDecoration(
-                                      labelText: 'Emergency contact phone',
-                                      filled: true,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 12),
-                                  if (userType == 'driver') ...[
-                                    TextField(
-                                      controller: _editLicenseCtrl,
-                                      decoration: const InputDecoration(
-                                        labelText: 'Driver license',
-                                        filled: true,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 12),
-                                    TextField(
-                                      controller: _editPlateCtrl,
-                                      decoration: const InputDecoration(
-                                        labelText: 'Vehicle plate',
-                                        filled: true,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 12),
-                                    TextField(
-                                      controller: _editHomeBaseCtrl,
-                                      decoration: const InputDecoration(
-                                        labelText: 'Location',
-                                        filled: true,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 12),
-                                  ],
-                                  Row(
+                            Column(
+                              children: [
+                                _sectionCard(
+                                  title: 'Edit profile',
+                                  icon: Icons.edit,
+                                  child: Column(
                                     children: [
-                                      FilledButton(
-                                        onPressed: saveEdits,
-                                        child: const Text('Save'),
+                                      TextField(
+                                        controller: _editNameCtrl,
+                                        decoration: const InputDecoration(
+                                          labelText: 'Name',
+                                          filled: true,
+                                        ),
                                       ),
-                                      const SizedBox(width: 8),
-                                      TextButton(
-                                        onPressed: () =>
-                                            setState(() => _isEditing = false),
-                                        child: const Text('Cancel'),
+                                      const SizedBox(height: 12),
+                                      TextField(
+                                        controller: _editMobileCtrl,
+                                        keyboardType: TextInputType.phone,
+                                        decoration: const InputDecoration(
+                                          labelText: 'Mobile number',
+                                          filled: true,
+                                        ),
                                       ),
                                     ],
                                   ),
-                                ],
-                              ),
+                                ),
+                                const SizedBox(height: 16),
+                                _sectionCard(
+                                  title: 'Emergency contact',
+                                  icon: Icons.phone_in_talk,
+                                  child: Column(
+                                    children: [
+                                      TextField(
+                                        controller: _editEContactNameCtrl,
+                                        decoration: const InputDecoration(
+                                          labelText: 'Emergency contact name',
+                                          filled: true,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 12),
+                                      TextField(
+                                        controller: _editEContactPhoneCtrl,
+                                        keyboardType: TextInputType.phone,
+                                        decoration: const InputDecoration(
+                                          labelText: 'Emergency contact phone',
+                                          filled: true,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 12),
+                                      Row(
+                                        children: [
+                                          FilledButton(
+                                            onPressed: saveEdits,
+                                            child: const Text('Save'),
+                                          ),
+                                          const SizedBox(width: 8),
+                                          TextButton(
+                                            onPressed: () =>
+                                                setState(() => _isEditing = false),
+                                            child: const Text('Cancel'),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
                             )
                           else if (userType == 'driver')
                             _driverContactCard(
@@ -372,42 +330,8 @@ class _ProfilePageState extends State<ProfilePage> {
                               ),
                             ),
 
-                          if (userType == 'driver') ...[
-                            const SizedBox(height: 16),
-                            _sectionCard(
-                              title: 'Details',
-                              icon: Icons.badge_outlined,
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  _kv('Driver License', driverLicense),
-                                  const SizedBox(height: 8),
-                                  _kv(
-                                    'Location',
-                                    homeBase == '—' ? 'Not set' : homeBase,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-
                           const SizedBox(height: 16),
-                          if (userType == 'driver')
-                            _sectionCard(
-                              title: 'Export',
-                              icon: Icons.ios_share,
-                              child: Align(
-                                alignment: Alignment.centerLeft,
-                                child: FilledButton.icon(
-                                  onPressed: () async {
-                                    await _exportActivity(uid);
-                                  },
-                                  icon: const Icon(Icons.file_download),
-                                  label: const Text('Export my activity (CSV)'),
-                                ),
-                              ),
-                            )
-                          else
+                          if (userType != 'driver')
                             _sectionCard(
                               title: 'Stay connected',
                               icon: Icons.notifications_active,
@@ -975,15 +899,13 @@ class _ProfilePageState extends State<ProfilePage> {
       Widget? trailing,
     }) {
       return _sectionCard(
-        title: 'Contact',
-        icon: Icons.phone_android,
+        title: 'Emergency contact',
+        icon: Icons.contact_phone,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _kv('Mobile', driverMobile),
-            const SizedBox(height: 8),
-            _kv('Emergency Contact', emergencyName),
-            _kv('Emergency Phone', emergencyPhone),
+            _kv('Name', emergencyName),
+            _kv('Number', emergencyPhone),
             if (trailing != null) ...[const SizedBox(height: 8), trailing],
           ],
         ),
@@ -1058,21 +980,25 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Widget _glassCard({required Widget child}) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.06),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: child,
+    final theme = Theme.of(context);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface.withValues(alpha: 0.18),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: theme.colorScheme.onSurface.withValues(alpha: 0.12),
         ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.12),
+            blurRadius: 12,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
+      child: child,
     );
   }
 
@@ -1172,6 +1098,7 @@ class _ProfilePageState extends State<ProfilePage> {
     required String email,
     required String role,
     required String idNumber,
+    required String mobile,
     required VoidCallback onCopyId,
     required VoidCallback onEdit,
     required String? photoUrl,
@@ -1258,7 +1185,7 @@ class _ProfilePageState extends State<ProfilePage> {
                           const SizedBox(height: 8),
                           Wrap(
                             spacing: 8,
-                            runSpacing: -8,
+                            runSpacing: 8,
                             children: [
                               _chip(
                                 role.toUpperCase(),
@@ -1272,6 +1199,11 @@ class _ProfilePageState extends State<ProfilePage> {
                                   icon: Icons.copy,
                                   color: Colors.white70,
                                 ),
+                              ),
+                              _chip(
+                                'Mobile: $mobile',
+                                icon: Icons.phone_android,
+                                color: Colors.white70,
                               ),
                             ],
                           ),
