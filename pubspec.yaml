@@ -87,6 +87,8 @@ flutter:
   assets:
     - assets/AutoAlert.png
     - assets/ICON.png
+    - assets/1-removebg-preview.png
+    - assets/2-removebg-preview.png
     - assets/Project Pics/Boys/
     - assets/Project Pics/Girl/
 

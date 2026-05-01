@@ -28,7 +28,7 @@ class AboutPage extends StatelessWidget {
               SizedBox(height: 24),
               Text('Contact'),
               SizedBox(height: 6),
-              SelectableText('support@example.com'),
+              SelectableText('autoalert011@gmail.com'),
             ],
           ),
         ),

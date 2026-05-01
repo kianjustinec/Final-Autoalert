@@ -57,7 +57,13 @@ class RelativeHomePage extends StatelessWidget {
 
                   return Scaffold(
                     appBar: AppBar(
-                      title: const Text('AutoAlerts'),
+                      title: const Text(
+                        'AutoAlert',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 20,
+                        ),
+                      ),
                       centerTitle: true,
                     ),
                     drawer: Drawer(

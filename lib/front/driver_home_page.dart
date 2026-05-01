@@ -238,15 +238,34 @@ class _DriverHomePageState extends State<DriverHomePage> {
                     ),
                   ),
                 ),
-                body: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 360),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        _buildConnectionAwareHome(ctx),
-                      ],
-                    ),
+                body: SafeArea(
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      return SingleChildScrollView(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: constraints.maxHeight,
+                          ),
+                          child: Center(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 420),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 12,
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    _buildConnectionAwareHome(ctx),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
                   ),
                 ),
               );
@@ -258,6 +277,14 @@ class _DriverHomePageState extends State<DriverHomePage> {
   }
 
   Widget _buildConnectionAwareHome(BuildContext ctx) {
+    final screenSize = MediaQuery.of(ctx).size;
+    final logoWidth = (screenSize.width * 0.62).clamp(180.0, 260.0);
+    final logoHeight = (screenSize.height * 0.24).clamp(170.0, 250.0);
+    final labelSize = (screenSize.width * 0.055).clamp(16.0, 22.0);
+    // Increase upward offset for higher placement
+    // Move a little lower
+    final blockOffsetY = (screenSize.height * 0.11).clamp(33.0, 82.0);
+
     final uid = authServices.value.currentUser?.uid;
     if (uid == null) return const SizedBox.shrink();
 
@@ -297,36 +324,131 @@ class _DriverHomePageState extends State<DriverHomePage> {
             return Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton.icon(
-                    icon: Icon(
-                      _driveModeActive
-                          ? Icons.car_crash
-                          : Icons.directions_car,
-                    ),
-                    onPressed: () => _handleDriveModeTap(ctx),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor:
-                          _driveModeActive ? Colors.green : const Color(0xFFBDBDBD),
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 28),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(28),
+                _driveModeActive
+                    ? Semantics(
+                        container: true,
+                        label: 'Drive Mode On',
+                        child: Transform.translate(
+                          offset: Offset(0, -blockOffsetY),
+                          child: Center(
+                            child: Semantics(
+                              button: true,
+                              enabled: true,
+                              label: 'Disable Drive Mode',
+                              child: Material(
+                                color: Colors.transparent,
+                                child: InkWell(
+                                  onTap: () => _handleDriveModeTap(ctx),
+                                  customBorder: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 4,
+                                      vertical: 2,
+                                    ),
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        SizedBox(
+                                          width: logoWidth,
+                                          child: ClipRect(
+                                            child: Align(
+                                              alignment: Alignment.topCenter,
+                                              widthFactor: 0.58,
+                                              heightFactor: 0.76,
+                                              child: Image.asset(
+                                                'assets/2-removebg-preview.png',
+                                                fit: BoxFit.contain,
+                                                height: logoHeight,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          'DRIVE MODE ON',
+                                          textAlign: TextAlign.center,
+                                          style: TextStyle(
+                                            fontSize: labelSize,
+                                            fontWeight: FontWeight.w900,
+                                            letterSpacing: 1.1,
+                                            color: Theme.of(ctx)
+                                                .colorScheme
+                                                .onSurface,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      )
+                    : Semantics(
+                        container: true,
+                        label: 'Drive Mode Off',
+                        child: Transform.translate(
+                          offset: Offset(0, -blockOffsetY),
+                          child: Center(
+                            child: Semantics(
+                              button: true,
+                              enabled: true,
+                              label: 'Enable Drive Mode',
+                              child: Material(
+                                color: Colors.transparent,
+                                child: InkWell(
+                                  onTap: () => _handleDriveModeTap(ctx),
+                                  customBorder: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 4,
+                                      vertical: 2,
+                                    ),
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        SizedBox(
+                                          width: logoWidth,
+                                          child: ClipRect(
+                                            child: Align(
+                                              alignment: Alignment.topCenter,
+                                              widthFactor: 0.58,
+                                              heightFactor: 0.76,
+                                              child: Image.asset(
+                                                'assets/1-removebg-preview.png',
+                                                fit: BoxFit.contain,
+                                                height: logoHeight,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          'DRIVE MODE OFF',
+                                          textAlign: TextAlign.center,
+                                          style: TextStyle(
+                                            fontSize: labelSize,
+                                            fontWeight: FontWeight.w900,
+                                            letterSpacing: 1.1,
+                                            color: Theme.of(ctx)
+                                                .colorScheme
+                                                .onSurface,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
-                      elevation: 0,
-                    ),
-                    label: Text(
-                      _driveModeActive ? 'Drive Mode ON' : 'Drive Mode',
-                      style: const TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.3,
-                      ),
-                    ),
-                  ),
-                ),
-                if (_driveModeActive) const SizedBox(height: 24),
               ],
             );
           },
